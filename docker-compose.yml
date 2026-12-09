@@ -1,0 +1,50 @@
+﻿name: invoiceguard
+
+services:
+  n8n:
+    image: n8nio/n8n:3.5.5
+    container_name: invoiceguard-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      TZ: Asia/Kolkata
+      GENERIC_TIMEZONE: Asia/Kolkata
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      WEBHOOK_URL: http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - invoiceguard-network
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: invoiceguard-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_SMTP_BIND_ADDR: 0.0.0.0:1025
+      MP_UI_BIND_ADDR: 0.0.0.0:8025
+      MP_MAX_MESSAGES: 500
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
+    networks:
+      - invoiceguard-network
+
+networks:
+  invoiceguard-network:
+    name: invoiceguard-network
+    driver: bridge
+
+volumes:
+  n8n_data:
+    name: invoiceguard-n8n-data
+  mailpit_data:
+    name: invoiceguard-mailpit-data
