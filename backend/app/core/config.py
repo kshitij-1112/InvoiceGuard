@@ -1,14 +1,19 @@
-from functools import lru_cache
+﻿from functools import lru_cache
+from pathlib import Path
 
 from pydantic import AnyHttpUrl, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+BACKEND_DIRECTORY = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = BACKEND_DIRECTORY.parent
+ENV_FILE = PROJECT_ROOT / ".env"
+
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env."""
+    """Application settings loaded from environment variables or the root .env."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )
